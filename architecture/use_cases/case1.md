@@ -14,8 +14,8 @@ This file contains the description of the conditions that needs to be met by the
 
 local Testbench = require "testbench.lua"
 
-Sequence("Test Sequence", function(map, testInfo)
-    Test("Impedances", function(params)
+Sequence("Test Sequence", function(context)
+    Test("Impedances", function(ctx)
         local impedance = Testbench.GetImpedance(params)
         -- Allow 10% of deviation, injecting 1V.
         Expect(impedance).ToBeNear(params.Expected, params.Tolerance)
@@ -23,17 +23,17 @@ Sequence("Test Sequence", function(map, testInfo)
         -- Expects R1 to be 1k +/-10%.
         -- Expects R2 to be 100k +/- 1%.
         {
-            { Name = "R1", ImpP = map.TP1, ImpN = map.TP2, Expected = 1000, Tolerance = 0.10, Guards = {TP7, TP6}, InputVoltage = 0.1, SettlingTime = 0.1 },
-            { Name = "R2", ImpP = map.TP2, ImpN = map.TP3, Expected = 100000, Tolerance = 0.01, Guards = {TP8}, InputVoltage = 0.2, SettlingTime = 0.01 },
+            R1 = { ImpP = map.TP1, ImpN = map.TP2, Expected = 1000, Tolerance = 0.10, Guards = {TP7, TP6}, InputVoltage = 0.1, SettlingTime = 0.1 },
+            R2 = { Name = "R2", ImpP = map.TP2, ImpN = map.TP3, Expected = 100000, Tolerance = 0.01, Guards = {TP8}, InputVoltage = 0.2, SettlingTime = 0.01 },
         }
     }):Requires(Test():DoFirst())
 
-    Test("Program UUT", function()
+    Test("Program UUT", function(ctx)
         local result = Testbench.ProgramUUT()
         Expect(result).ToBeTrue()
     end):Requires(Test("Impedances").ToPass(), State.Power.IsOn())
 
-    Test("Read Tension", function()
+    Test("Read Tension", function(ctx)
         local tension = Testbench.GetTension(map.TP1)
         -- Expects 1V +/- 1%.
         Expect(tension).ToBeNear(1.0, 0.01)

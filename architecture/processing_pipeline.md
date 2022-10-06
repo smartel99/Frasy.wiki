@@ -28,12 +28,14 @@ This allows the validator to know which sub-systems are needed, as well as to de
 
 # Optimizing
 For now, this layer only forwards the task list to the executor.
+A very minimal form of optimization will be done at first, where identical tests (i.e. tests that are done on every UUTs) will be executed in parallel.
 
 In the future, the optimizer will be charged to:
+- Break each test into 
 - Analyze the impact that each test have on the UUT(s) based on the mapping and sub-division of the panel.
   - What part of the circuit do they affect
   - What resources are used
-- Group t
+- Group the tests that can be together
 
 
 # Executing
